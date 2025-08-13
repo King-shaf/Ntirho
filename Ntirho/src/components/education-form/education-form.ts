@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, Input } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Database } from '../../services/database';
+import { AuthService } from '../../services/auth';
 
 
 @Component({
@@ -15,7 +16,7 @@ import { Database } from '../../services/database';
 })
 export class EducationForm implements OnInit {
   form!: FormGroup;
-  @Input() userId!: number;
+  @Input() userId: string | null = "";
 
   qualifications = [
     'Matric',
@@ -27,16 +28,22 @@ export class EducationForm implements OnInit {
   ];
 
   constructor(private fb: FormBuilder, 
-    private db: Database
+    private db: Database,
+    private auth: AuthService
   ) {}
 
   ngOnInit(): void {
+    // Get user_id
+    const user_id = this.auth.getUserId();    
+    console.log('The form is valid. User id: ', user_id);
+
     this.form = this.fb.group({
       institution: ['', Validators.required],
       qualification: ['', Validators.required],
       start_date: [''],
       completion_date: [''],
       average: [50],
+      user_id: [user_id]
     });
   }
 
@@ -44,22 +51,16 @@ export class EducationForm implements OnInit {
   async onSubmit() {
     this.form.markAllAsTouched();
 
-    console.log('Form status:', this.form.status);
-    console.log('Form value:', this.form.value);
-
-
     if (this.form.invalid){     
       console.log('The form is invalid.');
       return;
     }
 
     this.isLoading = true;
-
-    console.log('The form is valid.');
+    
     try {
-      const results = await this.db.insertEducation(this.form.value, this.userId);
+      const results = await this.db.insertEducation(this.form.value);
       if ( results.error ) {
-        console.error('Error while posting qualification.', results.error);
         throw results.error;
       }
 
@@ -70,6 +71,7 @@ export class EducationForm implements OnInit {
       this.form.reset();
     } catch (error) {
       console.error('Error while posting a qualification.', error);
+      this.isLoading = false;
     } finally {
       this.isLoading = false;
     }

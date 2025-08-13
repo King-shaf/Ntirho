@@ -7,7 +7,7 @@
       </h1>
 
       <!-- Start with the email and password -->
-       <form *ngIf="!continue" [formGroup]="form" (ngSubmit)="onSignup()">
+       <form *ngIf="false" [formGroup]="form" (ngSubmit)="onSignup()">
         <div class="flex flex-col rounded-lg border border-gray-900 p-4 m-2 gap-2">
           <div class="flex flex-col">
             <label class="font-medium">Email</label>
@@ -52,7 +52,7 @@
        </form>
 
       
-      <ng-container *ngIf="continue">
+      <ng-container>
         <app-registration-form [email]="form.get('email')?.value"></app-registration-form>
       </ng-container>
             

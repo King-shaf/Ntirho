@@ -54,12 +54,29 @@ export class BrowseJobs implements OnInit {
     });
   }
 
-  get filteredJobs(): Job[] {
+  get filteredJobs1(): Job[] {
     return this.jobs.filter(job =>
       (this.locationFilter === '' || job.location.includes(this.locationFilter)) &&
       (this.skillFilter === 'all' || job.skills.includes(this.skillFilter))
     );
   }
+
+  get filteredJobs() {
+  const query = this.locationFilter?.toLowerCase().trim() || '';
+  const skill = this.skillFilter;
+
+  return this.jobs.filter(job => {
+    const matchesSearch =
+      job.location.toLowerCase().includes(query) ||
+      job.title.toLowerCase().includes(query);
+
+    const matchesSkill =
+      skill === 'all' || job.skills.includes(skill);
+
+    return matchesSearch && matchesSkill;
+  });
+}
+
 
   handleVoiceSearch(query: string) {
     this.locationFilter = query;

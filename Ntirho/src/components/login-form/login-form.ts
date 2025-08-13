@@ -101,11 +101,11 @@ export class LoginForm implements OnInit {
         }
 
         // Find user_id
-        const user_id = await this.db.getUserByEmail(email);
+        const user_id = data?.user?.id;
 
-      if (data?.user?.aud.includes('authenticated')) {
+      if (data?.user?.aud.includes('authenticated') && user_id) {
         // Set the user_id in the auth
-        await this.authService.setUserid(user_id);
+        await this.authService.setUserId(user_id);
 
         setTimeout(() => {
           this.authService.login();

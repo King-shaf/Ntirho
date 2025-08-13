@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { Disability, Certificate, Education, Experience, Job, UserAttributes, User } from '../interfaces';
+import { Disability, Certificate, Education, Experience, Job, UserAttributes, User, AppUser } from '../interfaces';
+import { UUID } from 'crypto';
+import { abort } from 'process';
 
 @Injectable({
   providedIn: 'root'
@@ -27,6 +29,30 @@ export class Database {
       // options: {
       //   emailRedirectTo: urlRedirect
       // }
+    });
+
+    return { data, error };
+  }
+
+    // Sign up with email and password. Email has to be confirmed
+  async signUpWithEmailPasswordMetadata(email: string, password: string, user: AppUser){
+    const { data, error } = await this.supabase.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        data: {
+          full_names: user.full_names,
+          date_of_birth: user.date_of_birth,
+          cell: user.cell,
+          code: user.code,
+          location: user.location,
+          has_disability: user.has_disability,
+          driver_license: user.driver_license,
+          ethnicity: user.ethnicity,
+          home_language: user.home_language,
+          sex: user.sex
+        }
+      }
     });
 
     return { data, error };
@@ -127,14 +153,14 @@ export class Database {
 
   // Disability
   async insertDisability(disability: Disability) {
-    const { data, error } = await this.supabase.from('disabilities').insert(disability).select();
+    const { data, error } = await this.supabase.from('disability').insert(disability).select();
 
     return { data, error };
   }
 
   // Education
-  async insertEducation(education: Education, user_id: number) {
-    education.user_id = user_id;
+  async insertEducation(education: Education) {
+    //education.user_id = user_id;
     const { data, error } = await this.supabase.from('education').insert(education).select();
 
     return { data, error };
@@ -206,14 +232,14 @@ async testInsert() {
   }
 
   // Disability
-  async getDisability(id: number) {
-    const list = await this.supabase.from('disabilities').select('*');
+  async getDisability(user_id: UUID) {
+    const list = await this.supabase.from('disability').select('*');
     // const disability!: Disability;
     return list;
   }
 
   // Education
-  async getEducation(id: number): Promise<Education[]> {
+  async getEducation(id: string): Promise<Education[]> {
     const { data, error } = await this.supabase.from('education').select('*');
 
     if(error){
@@ -237,22 +263,26 @@ async testInsert() {
   }
 
   // User_attributes
-  async getUserAttributes(id: number) {
-    return await this.supabase.from('user_attributes').select('*');
+  async getUserAttributes(id: string) {
+    return await this.supabase.from('user_attributes')
+                              .select('*')
+                              .eq("user_id", id)
+                              .single();
   }
 
   // User
-  async getUser(id: number) {
-    const { data, error } = await this.supabase.from('users').select('*');
+  async getUser(id: string) {
+    const { data, error } = await this.supabase.from('app_user')
+                                  .select('*')
+                                  .eq("id", id)
+                                  .single();
 
     if (error)
       console.log('Error while fetching users.', error);
 
-    const user = data?.find(x => x.user_id == id);
-
-    return { user, error }
+    return { data, error }
   }
-  async getUserByEmail(email: string): Promise<number> {
+  async getUserByEmail(email: string): Promise<string> {
     const { data, error } = await this.supabase.from('users').select('*');
 
     if (error)
@@ -291,26 +321,27 @@ async testInsert() {
   }
 
   // User Attributes
-  async updateUserAttributes(attrs: { attribute_id: number; skill?: string; interest?: string }) {
+  async updateUserAttributes(attrs: UserAttributes) {
     const { data, error } = await this.supabase.from('user_attributes')
       .update({
-        skill: attrs.skill,
-        interest: attrs.interest
+        skills: attrs.skills,
+        interests: attrs.interests,
+        about: attrs.about
       })
-      .eq('attribute_id', attrs.attribute_id)
+      .eq('user_id', attrs.user_id)
       .select();
 
     return { data, error };
   }
 
   // Disabilities
-  async updateDisability(disability: { disability_id: number; type?: string; reason?: string }) {
-    const { data, error } = await this.supabase.from('disabilities')
+  async updateDisability(disability: { user_id: UUID; type?: string; reason?: string }) {
+    const { data, error } = await this.supabase.from('disability')
       .update({
-        type: disability.type,
-        reason: disability.reason
+        //type: disability.type,
+        disability: disability.reason
       })
-      .eq('disability_id', disability.disability_id)
+      .eq('user_id', disability.user_id)
       .select();
 
     return { data, error };
@@ -369,10 +400,10 @@ async testInsert() {
   }
 
   // Disabilities
-  async deleteDisability(disability_id: number) {
-    const { data, error } = await this.supabase.from('disabilities')
+  async deleteDisability(user_id: UUID) {
+    const { data, error } = await this.supabase.from('disability')
       .delete()
-      .eq('disability_id', disability_id)
+      .eq('user_id', user_id)
       .select();
 
     return { data, error };

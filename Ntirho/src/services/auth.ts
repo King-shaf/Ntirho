@@ -15,7 +15,7 @@ import { BehaviorSubject } from 'rxjs';
   providedIn: 'root'
 })
 export class AuthService {
-  private userId: number | null = null;
+  private userId!: string;
   private _isAuthenticated = new BehaviorSubject<boolean>(false);
   isLoggedIn$ = this._isAuthenticated.asObservable();
 
@@ -53,19 +53,30 @@ export class AuthService {
   logout(): void {
     localStorage.removeItem('isAuthenticated');
     this._isAuthenticated.next(false);
-    this.router.navigate(['/login']);
+    
+    // Need to remove the user_id
+    this.removeUserID();
   }
 
   /**
    * Functions to handle the userID
+   * Use of localStorage
    */
 
-  setUserid(id: number) {
+  setUserId(id: string) {
     this.userId = id;
+
+    localStorage.setItem("user_id", id);
   }
 
   getUserId() {
-    return this.userId;
+    //return this.userId;
+
+    return localStorage.getItem("user_id");
+  }
+
+  removeUserID() {
+    localStorage.removeItem("user_id");
   }
 }
 

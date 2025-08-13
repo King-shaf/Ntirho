@@ -1,3 +1,5 @@
+import { UUID } from "crypto";
+
 export interface Job {
   job_id: number;
   title: string;
@@ -52,16 +54,34 @@ export interface User {
   date_created?: string; // ISO timestamp
 }
 
+export interface AppUser {
+  id?: string; // UUID from auth.users
+  full_names: string;
+  date_of_birth: string; // 'YYYY-MM-DD'
+  email: string;
+  code: string;
+  cell: string;
+  sex: string;
+  ethnicity?: string;
+  home_language?: string;
+  location?: string;
+  driver_license: boolean;
+  has_disability: boolean;
+  date_created?: string; // ISO timestamp
+}
+
+
 export interface UserAttributes {
-  user_id: number;
+  user_id: string;
   skills: string[];
   interests: string[];
+  about: string;
   date_updated?: string;
 }
 
 export interface Disability {
-  user_id: number;
-  disability_reason: string;
+  user_id: string;
+  disability: string;
   date_created?: string;
 }
 
@@ -76,7 +96,7 @@ export interface Disability {
 
 export interface Education {
   qualification_id: number;
-  user_id: number;
+  user_id: string;
   institution?: string;
   qualification?: string;
   start_date?: string;

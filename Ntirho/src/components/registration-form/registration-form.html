@@ -40,6 +40,30 @@
 
   </div>
 
+<!-- Password -->
+<div class="flex flex-col">
+  <label class="font-medium">Password</label>
+  <input type="password" formControlName="password" class="h-8 bg-gray-200 rounded-sm p-2"/>
+  <div *ngIf="personalDetailsForm.get('password')?.errors?.['required'] && personalDetailsForm.get('password')?.touched" class="text-red-500 text-sm">
+    Password is required.
+  </div>
+  <div *ngIf="personalDetailsForm.get('password')?.errors?.['pattern'] && personalDetailsForm.get('password')?.touched" class="text-red-500 text-sm">
+    Must be at least 8 characters, include uppercase, lowercase, number, and special character.
+  </div>
+</div>
+
+<!-- Confirm password -->
+<div class="flex flex-col">
+  <label class="font-medium">Confirm Password</label>
+  <input type="password" formControlName="confirmPassword" class="h-8 bg-gray-200 rounded-sm p-2"/>
+  <div *ngIf="personalDetailsForm.hasError('mismatch') && personalDetailsForm.get('confirmPassword')?.touched" class="text-red-500 text-sm">
+    Passwords do not match.
+  </div>
+  <div *ngIf="personalDetailsForm.get('confirmPassword')?.errors?.['required'] && personalDetailsForm.get('confirmPassword')?.touched" class="text-red-500 text-sm">
+    Confirm password is required.
+  </div>
+</div>
+
   <!-- Contact Details -->
   <div class="flex flex-col">
     <label class="font-medium">Contact Details</label>
@@ -95,10 +119,10 @@
     <label class="font-medium">Ethnicity</label>
     <select formControlName="ethnicity" class="bg-gray-200 h-8 px-2 rounded cursor-pointer">
       <option value="">Select</option>
-      <option value="black">African</option>
-      <option value="white">White</option>
-      <option value="coloured">Coloured</option>
-      <option value="indian">Indian</option>
+      <option value="African">African</option>
+      <option value="White">White</option>
+      <option value="Coloured">Coloured</option>
+      <option value="Indian">Indian</option>
     </select>
     <div *ngIf="personalDetailsForm.get('ethnicity')?.invalid && (personalDetailsForm.get('ethnicity')?.touched || !isValidated)" class="text-red-500 text-sm">
       Required.
@@ -110,9 +134,9 @@
     <label class="font-medium">Home Language</label>
     <select formControlName="homeLanguage" class="bg-gray-200 h-8 px-2 rounded cursor-pointer">
       <option value="">Select</option>
-      <option value="sepedi">Sepedi</option>
-      <option value="tsonga">Tsonga</option>
-      <option value="tshivenda">Tshivenda</option>
+      <option value="Sepedi">Sepedi</option>
+      <option value="Xitsonga">Xitsonga</option>
+      <option value="Tshivenda">Tshivenda</option>
     </select>
     <div *ngIf="personalDetailsForm.get('homeLanguage')?.invalid && (personalDetailsForm.get('homeLanguage')?.touched || !isValidated)" class="text-red-500 text-sm">
       Required. 

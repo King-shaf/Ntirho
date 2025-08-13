@@ -6,7 +6,8 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { isValid } from 'zod';
 import { Database } from '../../services/database';
-import { User } from '../../interfaces';
+import { Disability, User } from '../../interfaces';
+import { passwordsMatchValidator } from '../../services/auth';
 
 @Component({
   selector: 'app-registration-form',
@@ -61,7 +62,14 @@ export class RegistrationForm implements OnInit {
       hasLicense: [false],
       hasDisability: [false],
       disabilityDetails: [''],
-    });
+      password: ['', [
+        Validators.required,
+        Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/)
+      ]],
+      confirmPassword: ['', Validators.required]
+      }, {
+        validators: passwordsMatchValidator    // For confirming the passwords
+      })
 
     this.personalDetailsForm.get('hasDisability')?.valueChanges.subscribe(val => {
       this.showDisabilityDetails = val;
@@ -96,21 +104,59 @@ export class RegistrationForm implements OnInit {
         has_disability: formValue.hasDisability,
         date_created: new Date().toISOString()
       };
+      const email = formValue.email;
+      const password = formValue.password;
 
-        try {
-          const result = await this.db.insertUser(userPayload);
+      try {
+        // const result = await this.db.insertUser(userPayload);
 
+        // if (result.error)
+        //   throw result.error;
+
+        // // Notify the user 
+        // alert('You have been successfully registered.');
+
+        // // Redirect them to the Landing page
+        // this.router.navigate(['/']);
+
+        // Sign up
+        const { data, error } = await this.db.signUpWithEmailPasswordMetadata(email, password, userPayload);
+
+        // Check for errors
+        if(error)
+          throw error;
+
+        // Disability insertion
+        if (userPayload.has_disability && data.user){
+          // Get the user's id
+          const id = data.user.id;
+
+          // Create a disability payload
+          const disabilityPayload: Disability = {
+            user_id: id,
+            disability: formValue.disabilityDetails,
+            date_created: new Date().toISOString()
+          };
+          console.log(disabilityPayload);
+
+          // Insert the disability
+          const result = await this.db.insertDisability(disabilityPayload);
           if (result.error)
-            throw result.error;
-
-          // Notify the user 
-          alert('You have been successfully registered.');
-
-          // Redirect them to the Landing page
-          this.router.navigate(['/']);
-        } catch (error) {
-          console.error('Error while inserting user.', error);
+            console.log("Error while inserting disability.", result.error);
         }
+
+        // Notify the user
+        alert('Your account has been successfully created.')
+
+        // Redirect them to the Landing page
+        this.router.navigate(['/']);
+
+        // Clear form
+        this.personalDetailsForm.reset();
+      } 
+      catch (error) {
+        console.error('Error while inserting user.', error);
+      }
 
       console.log('Form Submitted:', this.personalDetailsForm.value);
       this.isValidated = true;
