@@ -43,7 +43,7 @@ export class GenaiService {
 
       Available Jobs:
       ${jobs.map(job => `
-      - **${job.title}** at ${job.company} in ${job.location}
+      - **${job.title}[${job.job_id}]** at ${job.company} in ${job.location}
         - Required Skills: ${job.skills.join(', ')}
         - Description: ${job.description}
       `).join('\n')}
