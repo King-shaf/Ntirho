@@ -26,6 +26,44 @@
     </div>
   </div>
 
+  <!-- Subjects -->
+  <!-- Subjects -->
+<div class="flex flex-col">
+  <label class="font-medium">Subjects</label>
+  <div class="flex space-x-2">
+    <input
+      type="text"
+      #subjectInput
+      placeholder="e.g. Mathematics"
+      class="bg-gray-200 h-8 p-2 rounded flex-grow"
+    />
+    <button
+      type="button"
+      (click)="addSubject(subjectInput)"
+      class="bg-amber-500 hover:bg-amber-400 text-white px-3 py-1 rounded cursor-pointer"
+    >
+      Add
+    </button>
+  </div>
+  <div *ngIf="form.get('subjects')?.invalid && form.get('subjects')?.touched" class="text-red-500 text-sm">
+    At least one subject is required.
+  </div>
+  
+  <!-- Display added subjects -->
+  <div class="mt-2 flex flex-wrap gap-2" *ngIf="form.get('subjects')?.value?.length > 0">
+    <div *ngFor="let subject of form.get('subjects')?.value" class="bg-gray-200 px-3 py-1 rounded-full text-sm flex items-center">
+      {{ subject }}
+      <button
+        type="button"
+        (click)="removeSubject(subject)"
+        class="ml-2 text-gray-500 hover:text-gray-700"
+      >
+        ×
+      </button>
+    </div>
+  </div>
+</div>
+
   <!-- Start Date -->
   <div class="flex flex-col">
     <label class="font-medium">Start Date</label>

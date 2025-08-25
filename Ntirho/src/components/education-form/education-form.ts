@@ -40,12 +40,32 @@ export class EducationForm implements OnInit {
     this.form = this.fb.group({
       institution: ['', Validators.required],
       qualification: ['', Validators.required],
+      subjects: [[], Validators.required],
       start_date: [''],
       completion_date: [''],
       average: [50],
       user_id: [user_id]
     });
   }
+  // Add these methods to the EducationForm class:
+
+addSubject(input: HTMLInputElement) {
+  const subject = input.value.trim();
+  if (!subject) return;
+
+  const currentSubjects = this.form.get('subjects')?.value || [];
+  if (!currentSubjects.includes(subject)) {
+    this.form.get('subjects')?.setValue([...currentSubjects, subject]);
+    input.value = '';
+  }
+}
+
+removeSubject(subjectToRemove: string) {
+  const currentSubjects = this.form.get('subjects')?.value || [];
+  this.form.get('subjects')?.setValue(
+    currentSubjects.filter((subject: string) => subject !== subjectToRemove)
+  );
+}
 
   isLoading = false;
   async onSubmit() {
